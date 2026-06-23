@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تدريب المحاضرة السادسة: البصمة الرقمية | حراس المستقبل الرقمي</title>
+    <style>
+        :root {
+            --primary: #4361EE; --secondary: #3F8EFC; --accent: #F72585;
+            --success: #4CC9A6; --warning: #F9C74F; --danger: #EF476F;
+            --bg: #F8F9FA; --card: #FFFFFF; --text: #2B2D42; --text-light: #6C757D;
+            --radius: 16px; --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px; margin: 0 auto; background: var(--card);
+            border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #4361EE, #3F8EFC);
+            color: white; padding: 24px; text-align: center; position: relative;
+        }
+        /* 🖼️ مكان اللوجو: حط كود Base64 الخاص بشعار الأكاديمية هنا في src */
+        .logo-box {
+            width: 90px; height: 90px; background: rgba(255,255,255,0.25);
+            border-radius: 50%; margin: 0 auto 12px; display: flex;
+            align-items: center; justify-content: center; font-size: 36px;
+            border: 3px solid rgba(255,255,255,0.4); cursor: pointer; transition: 0.3s;
+        }
+        .logo-box:hover { transform: scale(1.05); background: rgba(255,255,255,0.35); }
+        .logo-box img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: none; }
+        h1 { font-size: 26px; margin-bottom: 6px; }
+        .subtitle { opacity: 0.95; font-size: 15px; }
+
+        .tabs {
+            display: flex; flex-wrap: wrap; gap: 8px; padding: 16px;
+            background: #e0f2fe; border-bottom: 1px solid #bae6fd;
+        }
+        .tab-btn {
+            flex: 1; min-width: 140px; padding: 12px; border: none; background: white;
+            border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.25s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .tab-btn:hover { transform: translateY(-2px); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent), #ff6b9d); color: white;
+            box-shadow: 0 4px 12px rgba(247,37,133,0.3);
+        }
+
+        .content-area { padding: 24px; min-height: 450px; }
+        .section { display: none; animation: slideIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { margin-bottom: 16px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .desc { color: var(--text-light); margin-bottom: 20px; line-height: 1.6; }
+
+        .card {
+            background: #f8fafc; border: 2px solid #bae6fd;
+            border-radius: 12px; padding: 18px; margin-bottom: 16px; transition: 0.2s;
+        }
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px; font-weight: 600;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(67,97,238,0.4); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: #e0f2fe; }
+
+        .feedback {
+            padding: 12px; border-radius: 8px; margin-top: 12px; font-weight: 500; display: none;
+        }
+        .feedback.success { background: #d4edda; color: #155724; display: block; }
+        .feedback.warning { background: #fff3cd; color: #856404; display: block; }
+        .feedback.error { background: #f8d7da; color: #721c24; display: block; }
+        .feedback.info { background: #e0f2fe; color: #0c4a6e; display: block; border-right: 4px solid var(--secondary); }
+
+        .quiz-options { display: grid; gap: 10px; margin-top: 12px; }
+        .quiz-option {
+            padding: 14px; background: white; border: 2px solid #e2e8f0;
+            border-radius: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .quiz-option:hover { border-color: var(--primary); background: #f8fafc; }
+        .quiz-option.selected { border-color: var(--primary); background: #eef2ff; }
+        .quiz-option.correct { border-color: var(--success); background: #d4edda; }
+        .quiz-option.wrong { border-color: var(--danger); background: #f8d7da; }
+
+        .quick-btns {
+            display: flex; gap: 20px; justify-content: center; margin-top: 24px;
+        }
+        .quick-btn {
+            flex: 1; padding: 20px; border: none; border-radius: 16px; font-size: 20px;
+            font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .quick-btn.yes { background: var(--success); color: white; }
+        .quick-btn.no { background: var(--danger); color: white; }
+        .quick-btn:hover { transform: scale(1.02); opacity: 0.9; }
+
+        .build-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .build-item {
+            padding: 16px; background: white; border-radius: 12px;
+            border: 2px dashed #cbd5e1; text-align: center; cursor: pointer; transition: 0.2s;
+        }
+        .build-item:hover { border-style: solid; border-color: var(--warning); }
+        .build-item.active {
+            background: #fffbeb; border-color: var(--warning); transform: translateY(-3px);
+        }
+        .build-icon { font-size: 2.5em; margin-bottom: 8px; }
+
+        .stats {
+            display: flex; justify-content: space-around; background: #e0f2fe;
+            padding: 16px; border-radius: 12px; margin-top: 20px;
+        }
+        .stat-box { text-align: center; }
+        .stat-box .num { font-size: 28px; font-weight: bold; color: var(--primary); }
+        .stat-box .label { font-size: 13px; color: var(--text-light); }
+
+        .checklist { list-style: none; padding: 0; }
+        .checklist li {
+            padding: 12px; background: white; border-radius: 10px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 12px; font-size: 1.1em;
+            border: 2px solid #e2e8f0; transition: 0.2s; cursor: pointer;
+        }
+        .checklist li.checked { border-color: var(--success); background: #f0fdf4; }
+        .checklist li::before { content: '👣'; font-size: 1.3em; }
+        .checklist li.checked::before { content: '✅'; color: var(--success); }
+
+        .tip-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-right: 4px solid var(--warning);
+            padding: 14px; border-radius: 10px; margin: 12px 0; font-size: 1.05em;
+        }
+        .tip-card strong { color: #92400e; }
+
+        .footprint-list { display: grid; gap: 10px; margin-top: 12px; }
+        .footprint-item {
+            padding: 14px; background: white; border: 2px solid #e2e8f0;
+            border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+        }
+        .footprint-item:hover { border-color: var(--primary); }
+        .footprint-item.positive { border-color: var(--success); background: #d4edda; }
+        .footprint-item.negative { border-color: var(--danger); background: #f8d7da; }
+
+        @media (max-width: 768px) {
+            .tabs { flex-direction: column; } .tab-btn { min-width: 100%; }
+            .quick-btns { flex-direction: column; gap: 12px; } 
+            .build-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <!-- 🖼️ مكان اللوجو: حط كود Base64 الخاص بشعار الأكاديمية هنا في src -->
+    <div class="logo-box" onclick="document.getElementById('logo-img').style.display='block'; this.style.background='none'">
+      <span>☀️</span>
+      <img id="logo-img" src="" alt="شعار الأكاديمية">
+    </div>
+    <h1> تدريب المحاضرة السادسة</h1>
+    <p class="subtitle">بصمتك الرقمية: آثارك على الإنترنت | آدم (13) & محمد (11)</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="detector">🔍 كاشف البصمة</button>
+    <button class="tab-btn" data-tab="privacy">🔒 فحص الخصوصية</button>
+    <button class="tab-btn" data-tab="quiz">📝 اختبار البصمة (15 سؤال)</button>
+    <button class="tab-btn" data-tab="quick">⚡ رد الفعل السريع</button>
+    <button class="tab-btn" data-tab="build">🛠️ ابنِ بصمتك الإيجابية</button>
+  </nav>
+
+  <main class="content-area">
+    
+    <!-- 🔍 القسم 1: كاشف البصمة الرقمية -->
+    <section id="detector" class="section active">
+      <h2>🔍 كاشف البصمة: إيجابي أم سلبي؟</h2>
+      <p class="desc">اضغط على كل نشاط لتحديد تأثيره على بصمتك الرقمية:</p>
+      
+      <div class="card">
+        <div class="footprint-list" id="footprint-list">
+          <div class="footprint-item" onclick="checkFootprint(this, true)" data-tip="المشاريع التعليمية تبني سمعة طيبة وتظهر جديتك">📜 مشاركة مشروع مدرسي أو شهادة إنجاز</div>
+          <div class="footprint-item" onclick="checkFootprint(this, false)" data-tip="التنمر أو السخرية يترك أثرًا سلبيًا وقد يُستخدم ضدك مستقبلاً">👎 كتابة تعليق ساخر على صورة زميل</div>
+          <div class="footprint-item" onclick="checkFootprint(this, true)" data-tip="المساعدة في المنتديات تظهر نضجك الرقمي وروح التعاون">🤝 مساعدة شخص في منتدى تعليمي أو تقني</div>
+          <div class="footprint-item" onclick="checkFootprint(this, false)" data-tip="نشر الموقع الجغرافي للعامة يعرّض خصوصيتك وأمانك للخطر">📍 تفعيل مشاركة الموقع تلقائيًا للعامة</div>
+        </div>
+        <div id="footprint-feedback" class="feedback"></div>
+        <div id="footprint-tip" class="tip-card" style="display:none;"></div>
+      </div>
+
+      <div class="card" style="background: #fef3c7; border-color: var(--warning);">
+        <h3>💡 قاعدة الـ 10 سنين:</h3>
+        <p>قبل أي ضغطة "نشر"، اسأل نفسك: <strong>"هل هفرح لو شفت ده بعد 10 سنين؟"</strong> لو الإجابة لأ... متتنشرش!</p>
+      </div>
+    </section>
+
+    <!-- 🔒 القسم 2: فحص الإعدادات والخصوصية -->
+    <section id="privacy" class="section">
+      <h2>🔒 فحص إعدادات الخصوصية والأمان</h2>
+      <p class="desc">اختار الإعدادات اللي تحميك وتتحكم في من يشوف بصمتك الرقمية:</p>
+      
+      <div class="card">
+        <ul class="checklist" id="privacy-list">
+          <li onclick="togglePrivacy(this)" data-correct="true" data-tip="جعل الحساب خاص يخليك المتحكم في الجمهور">🔐 ضبط الحساب على "أصدقاء فقط"</li>
+          <li onclick="togglePrivacy(this)" data-correct="true" data-tip="تعطيل التتبع يحمي مواقعك وبياناتك">📍 تعطيل مشاركة الموقع الجغرافي تلقائيًا</li>
+          <li onclick="togglePrivacy(this)" data-correct="false" data-tip="⚠️ النشر العام يعرّضك للمتبصصين وسرقة المحتوى">🌍 جعل كل الصور والمنشورات "عامة"</li>
+          <li onclick="togglePrivacy(this)" data-correct="true" data-tip="التنبيه قبل النشر يكسر الاندفاع ويطبق قاعدة الـ 10 سنين">⏳ تفعيل تنبيه "هل أنت متأكد؟"</li>
+          <li onclick="togglePrivacy(this)" data-correct="true" data-tip="حذف التطبيقات القديمة يقلل البيانات المجمعة عنك">🗑️ حذف الحسابات غير المستخدمة</li>
+          <li onclick="togglePrivacy(this)" data-correct="false" data-tip="⚠️ قبول مجهولين يفتح بابًا للبيانات المشبوهة">🤝 قبول طلبات صداقة من حسابات مجهولة</li>
+        </ul>
+        <div id="privacy-feedback" class="feedback"></div>
+        <div id="privacy-tip" class="tip-card" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 📝 القسم 3: اختبار البصمة الرقمية -->
+    <section id="quiz" class="section">
+      <h2>📝 اختبار البصمة الرقمية (15 سؤال)</h2>
+      <p class="desc">اختبر فهمك. <strong>الإجابات الصحيحة تظهر في أماكن عشوائية كل مرة!</strong></p>
+      
+      <div id="quiz-container">
+        <div class="card" id="quiz-card">
+          <h3 id="q-text">جاري تحميل السؤال...</h3>
+          <div class="quiz-options" id="q-options"></div>
+        </div>
+        <div class="feedback" id="q-feedback"></div>
+        <div id="q-explanation" class="feedback info" style="display:none;"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:16px;">
+          <button class="btn btn-outline" id="q-prev" disabled>السابق</button>
+          <span id="q-counter">سؤال 1 / 15</span>
+          <button class="btn btn-primary" id="q-next" disabled>التالي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⚡ القسم 4: رد الفعل السريع -->
+    <section id="quick" class="section">
+      <h2>⚡ رد الفعل السريع (إيجابي ✅ / سلبي ⛔)</h2>
+      <p class="desc">ستظهر جملة عن نشاطك الرقمي. <strong>الإجابات الصحيحة عشوائية وغير متوقعة!</strong> اختر فورًا.</p>
+      
+      <div class="card" style="text-align:center; padding:30px; font-size:20px; font-weight:bold; background:#fff; border-radius:16px;" id="quick-q">
+        اضغط "ابدأ" لتفعيل الوضع السريع
+      </div>
+      
+      <div class="quick-btns">
+        <button class="quick-btn yes" onclick="answerQuick(true)">✅ إيجابي / أوافق</button>
+        <button class="quick-btn no" onclick="answerQuick(false)">⛔ سلبي / أرفض</button>
+      </div>
+      <div class="feedback" id="quick-feedback"></div>
+      <div id="quick-explanation" class="feedback info" style="display:none;"></div>
+      <div class="stats">
+        <div class="stat-box"><div class="num" id="quick-correct">0</div><div class="label">إجابات صحيحة</div></div>
+        <div class="stat-box"><div class="num" id="quick-speed">0s</div><div class="label">متوسط السرعة</div></div>
+        <button class="btn btn-primary" onclick="startQuick()" style="padding:10px 24px;">🔄 إعادة بدء</button>
+      </div>
+    </section>
+
+    <!-- 🛠️ القسم 5: ابنِ بصمتك الإيجابية -->
+    <section id="build" class="section">
+      <h2>🛠️ ابنِ بصمتك الرقمية الإيجابية</h2>
+      <p class="desc">اختر 5 عناصر عشان تبني "سمعة رقمية" قوية تفيدك في الدراسة والمستقبل:</p>
+      
+      <div class="build-grid" id="build-items">
+        <div class="build-item" data-id="1" data-tip="المشاريع والشهادات بتظهر جديتك ومهاراتك لأي حد يبحث عن اسمك مستقبلاً">📜 نشر إنجازات ومشاريع مفيدة</div>
+        <div class="build-item" data-id="2" data-tip="التعليق المحترم بيخلي الناس تثق فيك وتحترم وجودك الرقمي">💬 التفاعل باحترام في النقاشات</div>
+        <div class="build-item" data-id="3" data-tip="المراجعة الدورية بتنظف بصمتك من أي أثر قديم أو غير مناسب">🧹 تنظيف الحسابات القديمة دوريًا</div>
+        <div class="build-item" data-id="4" data-tip="التحقق من إعدادات الخصوصية يحميك من المتطفلين ويخليك المتحكم">🔒 ضبط الخصوصية على "محدود"</div>
+        <div class="build-item" data-id="5" data-tip="جوجل نفسك بيساعدك تكتشف إيه اللي بيظهر عنك وتتحكم فيه">🔍 البحث عن اسمك في جوجل أحيانًا</div>
+        <div class="build-item" data-id="6" data-tip="مشاركة محتوى تعليمي بيخلي بصمتك مصدر فخر ومعرفة للآخرين">📚 مشاركة مصادر تعلم مفيدة</div>
+        <div class="build-item" data-id="7" data-tip="تجنب النشر العاطفي أو الغاضب بيحميك من ندم لحظي يدوم سنين">⏸️ التروي قبل النشر في لحظات الغضب</div>
+        <div class="build-item" data-id="8" data-tip="استخدام اسم مستعار موحد بيخلي هويتك الرقمية واضحة وآمنة">👤 استخدام اسم مستعار ثابت وآمن</div>
+      </div>
+      
+      <div id="build-tip" class="tip-card" style="margin-top:15px; display:none;"></div>
+      
+      <div id="build-result" style="margin-top:20px; text-align:center; display:none;">
+        <div class="card" style="background:linear-gradient(135deg, #4361EE, #3F8EFC); color:#fff; font-size:20px; font-weight:bold; padding:20px; border-radius:16px;">
+          🎉 أحسنت! بصمتك الرقمية دلوقتي إيجابية وملهمة<br>
+          <span style="font-size:14px; font-weight:normal;">أنت الآن باني سمعة رقمية معتمد!</span>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="alert('تم حفظ التقدم! استعد للمحاضرة السابعة')">💾 حفظ التقدم</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // 📌 إدارة التنقل بين الأقسام
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // 🔍 1. كاشف البصمة الرقمية
+  function checkFootprint(element, isPositive) {
+    const tip = element.dataset.tip;
+    element.classList.toggle(isPositive ? 'positive' : 'negative');
+    
+    const tipBox = document.getElementById('footprint-tip');
+    tipBox.textContent = `💡 ${tip}`;
+    tipBox.style.display = 'block';
+    
+    const allItems = document.querySelectorAll('#footprint-list .footprint-item');
+    const checkedCount = Array.from(allItems).filter(f => f.classList.contains('positive') || f.classList.contains('negative')).length;
+    const positiveCount = Array.from(allItems).filter(f => f.classList.contains('positive')).length;
+    
+    const feedback = document.getElementById('footprint-feedback');
+    if (checkedCount < 4) {
+      feedback.className = 'feedback warning';
+      feedback.textContent = `💡 اختار كل العناصر (${checkedCount}/4)`;
+    } else {
+      if (positiveCount === 2) {
+        feedback.className = 'feedback success';
+        feedback.textContent = `🎉 ممتاز! ميّزت صح بين 2 أثر إيجابي و2 سلبي!`;
+      } else {
+        feedback.className = 'feedback error';
+        feedback.textContent = `⚠️ فيه خطأ. تذكّر: إيه اللي هيفرحك بعد 10 سنين؟ ده إيجابي.`;
+      }
+    }
+  }
+
+  // 🔒 2. فحص الإعدادات
+  function togglePrivacy(element) {
+    const tip = element.dataset.tip;
+    const isCorrect = element.dataset.correct === 'true';
+    element.classList.toggle('checked');
+    
+    const tipBox = document.getElementById('privacy-tip');
+    if (element.classList.contains('checked')) {
+      tipBox.textContent = `💡 ${tip}`;
+      tipBox.style.display = 'block';
+    }
+    
+    const allSettings = document.querySelectorAll('#privacy-list li');
+    const checkedCorrect = Array.from(allSettings).filter(s => s.classList.contains('checked') && s.dataset.correct === 'true').length;
+    const checkedWrong = Array.from(allSettings).filter(s => s.classList.contains('checked') && s.dataset.correct === 'false').length;
+    
+    const feedback = document.getElementById('privacy-feedback');
+    if (checkedWrong > 0) {
+      feedback.className = 'feedback error';
+      feedback.textContent = `⚠️ اخترت ${checkedWrong} إعداد بيضر خصوصيتك أو يعرّض بياناتك.`;
+    } else if (checkedCorrect >= 4) {
+      feedback.className = 'feedback success';
+      feedback.textContent = `🎉 ممتاز! اخترت ${checkedCorrect} إعداد ذكي. خصوصيتك تحت السيطرة!`;
+    } else {
+      feedback.className = 'feedback warning';
+      feedback.textContent = `💡 حاول تكمل: اختر الإعدادات الأربعة اللي تحميك.`;
+    }
+  }
+
+  // 📝 3. بنك الأسئلة (15 سؤال) - خلط الخيارات عشوائيًا
+  const quizData = [
+    { q: "إيه المقصود بـ 'البصمة الرقمية'؟", opts: ["بصمة الإصبع على الماسك", "مجموع كل ما ننشره ونتفاعل معه أونلاين", "كلمة سر قوية للحسابات", "برنامج لمسح البيانات القديمة"], ans: 1, explanation: "البصمة الرقمية هي الأثر اللي بيتركه كل نشاط لك على الإنترنت، وبيفضل مسجل في السيرفرات." },
+    { q: "ليه قاعدة الـ 10 سنين مهمة قبل النشر؟", opts: ["عشان تنسى بسرعة", "عشان تضمن إنك مش هتندم على الحاجة دي في المستقبل", "عشان الموقع يرفعك أسرع", "عشان تاخد لايكات أكتر"], ans: 1, explanation: "الإنترنت بيسجل كل حاجة. التفكير في المستقبل بيحميك من فرص ضايعة أو سمعة متأثرة." },
+    { q: "أي من التالي يعتبر بصمة رقمية إيجابية؟", opts: ["تنمر على زميل في لعبة أونلاين", "نشر مشروع مدرسي أو شهادة تقدير", "مشاركة إشاعة عن مشهور", "كتابة تعليق جارح على فيديو"], ans: 1, explanation: "المحتوى التعليمي، الإبداعي، أو الإنجازات بيبنوا سمعة طيبة وبيظهروا نضجك الرقمي." },
+    { q: "إزاي تتحكم في من يشوف بصمتك الرقمية؟", opts: ["أغير جهازي كل شهر", "أضبط إعدادات الخصوصية على 'أصدقاء فقط' أو 'خاص'", "أحذف كل حساباتي", "أستخدم متصفح مختلف"], ans: 1, explanation: "إعدادات الخصوصية هي الدرع اللي بيخليك تتحكم في حدود انتشار بياناتك ومن يتفاعل معك." },
+    { q: "ليه جوجل اسمك أحيانًا فكرة ذكية؟", opts: ["عشان أشوف نفسي في المرآة", "عشان أعرف إيه اللي بيظهر عنك للناس وأتصرف لو فيه حاجة غلط", "عشان أحسب عدد نتائجي", "عشان أضيف لاصدقاء جداد"], ans: 1, explanation: "بيخليك تشوف بصمتك من عين الغرباء، وتقدر تمسح أو تعدّل أو تطلب إزالة محتوى غير مناسب." },
+    { q: "هل الحذف يمحّي الأثر من الإنترنت تمامًا؟", opts: ["أيوه طبعًا", "لا، السيرفرات واللّقطات والمحفوظات ممكن تحتفظ بنسخ", "مش مهم", "بيتمسح بعد ساعة"], ans: 1, explanation: "الحذف بيخلي المحتوى مش ظاهر ليك، لكن ممكن يكون متخزن أو متشارك أو مؤرشف." },
+    { q: "إيه أفضل تصرف لو وجدت تعليقًا قديمًا غير لائق على حسابك؟", opts: ["أتركه عشان الذكريات", "أمسحه فورًا وأطلب من من شاركوه يمحوه كمان", "أرد عليه بغضب", "أغير اسمي وأعمل حساب جديد"], ans: 1, explanation: "المبادرة بالتنظيف الرقمي خطوة وقائية ذكية. متخليش الماضي يتحكم في مستقبلك." },
+    { q: "ليه مشاركة الموقع الجغرافي (Location) تلقائيًا خطر؟", opts: ["عشان بتستهلك بطارية", "عشان الغرباء ممكن يعرفوا أماكن وجودك أو بيتك", "عشان الموقع مش شغال كويس", "عشان بيغير صورتك"], ans: 1, explanation: "تتبع الموقع بيكشف روتينك اليومي. عطله أو خليه 'أثناء الاستخدام فقط'." },
+    { q: "إيه الفرق بين البصمة الإيجابية والسلبية؟", opts: ["مفيش فرق", "الإيجابية بتظهر مهاراتك وأخلاقك، السلبية بتضر سمعتك ومستقبلك", "الإيجابية للألعاب، السلبية للدراسة", "السلبية أحسن عشان الناس تتكلم عنك"], ans: 1, explanation: "البصمة الإيجابية رصيد مستقبلي. السلبية عبء ممكن يقفل أبواب فرص أو تعليم أو عمل." },
+    { q: "هل من الذكي قبول طلبات صداقة من حسابات مجهولة؟", opts: ["أيوه عشان عدد الأصحاب يزيد", "لا، لأن ده بيفتح باب للبيانات المشبوهة أو التصيد", "مش مهم", "لو صورتهم حلوة يبقى آمن"], ans: 1, explanation: "كل صديق جديد بيشوف محتوى قد يكون خاص. الفلترة الذكية جزء من الأمان الرقمي." },
+    { q: "إزاي تبني بصمة رقمية تفيدك في التقديم لكليات أو منح؟", opts: ["أنشر صور شخصية كتير", "أشارك مشاريعي، شهاداتي، ومشاركاتي التعليمية باحترام", "أكتب شكاوى عامة عن المدرسة", "أشارك أخبار غير مؤكدة عشان أكون مشهور"], ans: 1, explanation: "لجان القبول بتبحث عن اسمك أونلاين. المحتوى الجاد والبنّاء بيدي انطباع أول قوي." },
+    { q: "ليه تفعيل 'تنبيه قبل النشر' مفيد؟", opts: ["عشان يبطئ النت", "عشان يعطيك ثانية تفكر وتطبق قاعدة الـ 10 سنين", "عشان يزيد التفاعل", "عشان يحفظ مسودة تلقائي"], ans: 1, explanation: "اللحظة العاطفية بتخليك تندم. التنبيه بيكسر الاندفاع وبيرجعك للعقلانية." },
+    { q: "هل استخدام اسم مستعار موحد وآمن بيحمي بصمتك؟", opts: ["لا، لازم أستخدم اسمي الحقيقي في كل حتة", "أيوه، بيخلي هويتي الرقمية واضحة وبيقلل تسرب البيانات الشخصية", "مش فرق", "بيخلي الحساب أبطأ"], ans: 1, explanation: "الاسم المستعار الآمن بيحافظ على خصوصيتك وفي نفس الوقت بيبنّي حضور رقمي متسق." },
+    { q: "إيه أهم قاعدة في إدارة الحسابات القديمة؟", opts: ["أسيبها زي ما هي", "أحذفها أو أفعّل الخصوصية عليها عشان متبقاش ثغرة", "أنقلها لحساب جديد", "أغير كلمة السر بس"], ans: 1, explanation: "الحسابات المهملة ممكن تُخترق أو تُستخدم لنشر محتوى باسمك من غير ما تدري. نظّف دوريًا." },
+    { q: "البصمة الرقمية زي البستان. إزاي تسقيها؟", opts: ["أسيبها للحظ", "أزرع محتوى مفيد، أحترم غيري، وأحمي خصوصيتي", "أنشر أي حاجة عشان أبقى نشيط", "أمسح كل حاجة وأقفل النت"], ans: 1, explanation: "البستان الرقمي محتاج عناية يومية. كل ضغطة واعية هي قطرة مياه بتخليه يزهر." }
+  ];
+
+  let currentQ = 0, shuffledQ = [], score = 0;
+  
+  function shuffleOptionsWithAnswer(question) {
+    let options = question.opts.map((opt, idx) => ({ text: opt, isCorrect: idx === question.ans }));
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    return { shuffledOpts: options.map(opt => opt.text), correctIndex: options.findIndex(opt => opt.isCorrect) };
+  }
+  
+  function initQuiz() {
+    shuffledQ = [...quizData].sort(() => Math.random() - 0.5);
+    currentQ = 0; score = 0; renderQ();
+  }
+  function renderQ() {
+    if(currentQ >= shuffledQ.length) {
+      document.getElementById('quiz-card').innerHTML = `<h3>🎉 انتهى الاختبار! نتيجتك: ${score}/15</h3><p>أداء رائع! استمروا في التعلم.</p>`;
+      document.getElementById('q-counter').textContent = ''; return;
+    }
+    const originalQ = shuffledQ[currentQ];
+    const { shuffledOpts, correctIndex } = shuffleOptionsWithAnswer(originalQ);
+    
+    document.getElementById('q-text').textContent = originalQ.q;
+    const optsDiv = document.getElementById('q-options'); optsDiv.innerHTML = '';
+    shuffledOpts.forEach((opt, i) => {
+      const btn = document.createElement('div'); btn.className = 'quiz-option';
+      btn.textContent = opt; btn.onclick = () => selectAnswer(i, correctIndex, btn, originalQ.explanation); optsDiv.appendChild(btn);
+    });
+    document.getElementById('q-counter').textContent = `سؤال ${currentQ + 1} / ${shuffledQ.length}`;
+    document.getElementById('q-prev').disabled = currentQ === 0;
+    document.getElementById('q-next').disabled = true;
+    document.getElementById('q-feedback').style.display = 'none';
+    document.getElementById('q-explanation').style.display = 'none';
+  }
+  function selectAnswer(selected, correct, btn, explanation) {
+    document.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected', 'correct', 'wrong'));
+    btn.classList.add('selected'); const fb = document.getElementById('q-feedback'); const exp = document.getElementById('q-explanation');
+    if(selected === correct) {
+      btn.classList.add('correct'); fb.className = 'feedback success'; fb.textContent = '✅ إجابة صحيحة! أحسنت.';
+      exp.textContent = `💡 ${explanation}`; score++;
+    } else {
+      btn.classList.add('wrong'); document.querySelectorAll('.quiz-option')[correct].classList.add('correct');
+      fb.className = 'feedback error'; fb.textContent = '❌ إجابة خاطئة. الإجابة الصحيحة هي المظللة بالأخضر.';
+      exp.textContent = `💡 ${explanation}`;
+    }
+    fb.style.display = 'block'; exp.style.display = 'block';
+    document.getElementById('q-next').disabled = false;
+  }
+  document.getElementById('q-prev').onclick = () => { if(currentQ > 0) { currentQ--; renderQ(); } };
+  document.getElementById('q-next').onclick = () => { currentQ++; renderQ(); };
+  initQuiz();
+
+  // ⚡ 4. رد الفعل السريع - إجابات عشوائية غير متوقعة
+  const quickBaseData = [
+    { q: "أنشر ميم مضحك عن زميلي في الفصل عشان أضحك الناس.", correctAns: false, explanation: "الضحك على حساب الغير بيترك بصمة سلبية وممكن يتحول لتنمر رقمي." },
+    { q: "أغير إعداد حساباتي على 'أصدقاء فقط' بدل 'عامة'.", correctAns: true, explanation: "التحكم في الجمهور بيحمي خصوصيتك ويخلي بصمتك تحت سيطرتك." },
+    { q: "أكتب تعليق غاضب على لعبة لما أخسر عشان أفرّغ غضبي.", correctAns: false, explanation: "الكلمات الغاضبة بتسجل وتبقى. التروي أو الكتابة في دفتر أحسن أمنيًا." },
+    { q: "أبحث عن اسمي في جوجل كل فترة عشان أشوف إيه اللي بيظهر.", correctAns: true, explanation: "المراجعة الدورية بتخليك مكتشف أي أثر غير مناسب قبل ما يشوفه غيرك." },
+    { q: "أقبل طلب صداقة من شخص معرفوش عشان أوسع شبكتي.", correctAns: false, explanation: "الصداقة الرقمية من غير معرفة بتفتح باب لبيانات مشبوهة أو محتوى غير مرغوب فيه." },
+    { q: "أمسح الحسابات القديمة اللي مبتستخدمهاش من سنين.", correctAns: true, explanation: "الحسابات المهجورة ثغرة أمنية. حذفها أو تأمينها بيقلل بصمتك المعرضة للخطر." },
+    { q: "أنشر صورة عائلية في مكان عام بدون إذن الأهل.", correctAns: false, explanation: "خصوصية العائلة خط أحمر. النشر من غير إذن بيخلق أثر سلبي ومشاكل مستقبلية." },
+    { q: "أشارك شهادة أو مشروع مدرسي أنجزته بفخر على حسابي.", correctAns: true, explanation: "الإنجازات الحقيقية رصيد إيجابي بيظهر جديتك ومهاراتك لأي حد يبحث عنك." },
+    { q: "أستخدم نفس الاسم المستعار في كل منصاتي عشان أبقى متسق وآمن.", correctAns: true, explanation: "الاتساق الآمن بيبنّي هوية رقمية واضحة وبيحمي بياناتك الحقيقية." },
+    { q: "أتجاهل تنبيهات الخصوصية وأخلي التطبيق يجمع بياناتي عشان الخدمة تكون أسرع.", correctAns: false, explanation: "السرعة على حساب الخصوصية بتبني بصمة رقمية مكشوفة وبتخلي بياناتك سلعة." }
+  ];
+  
+  let qIdx = 0, qCorrect = 0, qStartTime = 0, qTotalTime = 0, qCount = 0;
+  let quickQuestions = [];
+  
+  function prepareQuickQuestions() { quickQuestions = [...quickBaseData].sort(() => Math.random() - 0.5); }
+  
+  function startQuick() {
+    qIdx = 0; qCorrect = 0; qTotalTime = 0; qCount = 0;
+    document.getElementById('quick-correct').textContent = '0';
+    document.getElementById('quick-speed').textContent = '0s';
+    prepareQuickQuestions(); loadQuickQ();
+  }
+  function loadQuickQ() {
+    if(qIdx >= quickQuestions.length) {
+      document.getElementById('quick-q').textContent = `🏁 انتهى! إجابات صحيحة: ${qCorrect}/${quickQuestions.length}`;
+      document.getElementById('quick-feedback').style.display = 'none';
+      document.getElementById('quick-explanation').style.display = 'none';
+      return;
+    }
+    document.getElementById('quick-q').textContent = quickQuestions[qIdx].q;
+    document.getElementById('quick-feedback').style.display = 'none';
+    document.getElementById('quick-explanation').style.display = 'none';
+    qStartTime = Date.now();
+  }
+  function answerQuick(userAns) {
+    const q = quickQuestions[qIdx]; const real = q.correctAns;
+    const fb = document.getElementById('quick-feedback'); const exp = document.getElementById('quick-explanation');
+    const time = (Date.now() - qStartTime) / 1000; qTotalTime += time; qCount++;
+    if(userAns === real) { qCorrect++; fb.className = 'feedback success'; fb.textContent = `✅ قرار أمني سليم! (${time.toFixed(1)}ث)`; exp.textContent = `💡 ${q.explanation}`; }
+    else { fb.className = 'feedback error'; fb.textContent = `⚠️ خطر على بصمتك. القرار الصحيح: ${real ? 'إيجابي/موافق' : 'سلبي/رفض'}`; exp.textContent = `💡 ${q.explanation}`; }
+    fb.style.display = 'block'; exp.style.display = 'block';
+    document.getElementById('quick-correct').textContent = qCorrect;
+    document.getElementById('quick-speed').textContent = `${(qTotalTime/qCount).toFixed(1)}s`;
+    setTimeout(() => { qIdx++; loadQuickQ(); }, 2000);
+  }
+  startQuick();
+
+  // 🛠️ 5. ابنِ بصمتك الإيجابية
+  const buildItems = document.querySelectorAll('.build-item');
+  let activeBuild = new Set();
+  const requiredForSecure = 5;
+  buildItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id; const tip = item.dataset.tip; const tipBox = document.getElementById('build-tip');
+      if(activeBuild.has(id)) { activeBuild.delete(id); item.classList.remove('active'); tipBox.style.display = 'none'; }
+      else { activeBuild.add(id); item.classList.add('active'); tipBox.textContent = `💡 ${tip}`; tipBox.style.display = 'block'; }
+      document.getElementById('build-result').style.display = activeBuild.size >= requiredForSecure ? 'block' : 'none';
+    });
+  });
+</script>
+
+</body>
+</html>
